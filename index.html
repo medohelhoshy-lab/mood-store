@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mood Store</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f5f7fa;
+      color: #333;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px;
+      background: #0d6efd;
+      color: white;
+    }
+
+    .navbar button {
+      margin-left: 5px;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .cart { background: green; color: white; }
+    .logout { background: red; color: white; }
+
+    .welcome {
+      text-align: center;
+      margin: 20px;
+      font-size: 20px;
+    }
+
+    /* Mood */
+    .mood-box {
+      text-align: center;
+    }
+
+    .mood-btn {
+      font-size: 30px;
+      margin: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .mood-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* Products */
+    #products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .price {
+      color: green;
+      font-weight: bold;
+    }
+
+    .card button {
+      margin: 5px;
+      padding: 7px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .add { background: green; color: white; }
+    .fav { background: pink; }
+
+    /* Footer */
+    .footer {
+      background: #222;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .footer i {
+      margin: 10px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* WhatsApp */
+    .whatsapp {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #25D366;
+      padding: 15px;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>Mood Store 😎</h2>
+  <div>
+    <button class="cart" onclick="goCart()">🛒</button>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="welcome" id="welcome"></div>
+
+<div class="mood-box">
+  <h3>اختار مزاجك 👇</h3>
+  <span class="mood-btn" onclick="showProducts('casual')">😎</span>
+  <span class="mood-btn" onclick="showProducts('formal')">🤵</span>
+  <span class="mood-btn" onclick="showProducts('sport')">🏃</span>
+</div>
+
+<div id="products"></div>
+
+<div class="footer">
+  <p>© 2026 Mohamed Elhoshy 👑</p>
+
+  <a href="https://www.facebook.com/mohamed.elhoshy.official" target="_blank">
+    <i class="fab fa-facebook"></i>
+  </a>
+
+  <a href="https://wa.me/201035725402" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+</div>
+
+<a href="https://wa.me/201035725402" target="_blank" class="whatsapp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<script>
+// حماية
+if (!localStorage.getItem("user")) {
+  window.location.href = "login.html";
+}
+
+document.getElementById("welcome").innerText =
+  "أهلاً " + localStorage.getItem("user") + " 👋";
+
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}
+
+function goCart() {
+  window.location.href = "cart.html";
+}
+
+// عرض المنتجات
+function showProducts(type) {
+  fetch("/products")
+    .then(res => res.json())
+    .then(data => {
+      const filtered = data.filter(p => p.category === type);
+      const div = document.getElementById("products");
+      div.innerHTML = "";
+
+      filtered.forEach(p => {
+        div.innerHTML += `
+          <div class="card">
+            <img src="${p.image}">
+            <h3>${p.name}</h3>
+            <p class="price">${p.price} جنيه</p>
+
+            <button class="add" onclick='addToCart(${JSON.stringify(p)})'>🛒</button>
+            <button class="fav" onclick='addToFav(${JSON.stringify(p)})'>❤️</button>
+          </div>
+        `;
+      });
+    });
+}
+
+// السلة
+function addToCart(product) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push(product);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("تم الإضافة للسلة 🛒");
+}
+
+// المفضلة
+function addToFav(product) {
+  let fav = JSON.parse(localStorage.getItem("fav")) || [];
+  fav.push(product);
+  localStorage.setItem("fav", JSON.stringify(fav));
+  alert("تم الإضافة للمفضلة ❤️");
+}
+</script>
+
+</body>
+</html>

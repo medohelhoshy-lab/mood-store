@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product</title>
+</head>
+<body>
+
+<div id="product"></div>
+
+<script>
+let product = JSON.parse(localStorage.getItem("selected"));
+
+const div = document.getElementById("product");
+
+div.innerHTML = `
+  <h2>${product.name}</h2>
+  <img src="${product.image}" width="200">
+  <p>${product.price} جنيه</p>
+`;
+</script>
+
+</body>
+</html>
